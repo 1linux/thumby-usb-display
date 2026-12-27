@@ -8,9 +8,19 @@ Sketches for the original Thumby (RP2040, 72×40 display), built with `arduino-c
 | `thumby_monitor` | Thumby as a USB monitor and USB keyboard at the same time (Linux) |
 | `hello` | Test for display, buttons, sound and serial output |
 
-A fresh clone needs the toolchain first, see [Setting up the toolchain](#setting-up-the-toolchain).
+## Installing without compiling
+
+A ready-made `.uf2` file of `thumby_monitor` is available on the [releases page](https://github.com/1linux/thumby-usb-display/releases).
+
+**Back up your games first:** flashing replaces the original Thumby firmware, and files stored on the device may be lost.
+
+1. Switch the Thumby off, hold the D-pad down and switch it on while it is connected via USB. The drive `RPI-RP2` appears.
+2. Copy the `.uf2` file to that drive. The Thumby restarts by itself.
+3. After about 10 seconds, it shows up as a second monitor.
 
 ## Building and flashing
+
+A fresh clone needs the toolchain first, see [Setting up the toolchain](#setting-up-the-toolchain).
 
 ```bash
 make                       # builds thumby_keyboard
