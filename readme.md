@@ -96,7 +96,7 @@ Known limitation: `thumby.play()` plays tones below about 2–3 kHz incorrectly,
 
 ## Setting up the toolchain
 
-`tools/` and `libraries/GraphicsBuffer/` are not in the repo and must be set up once after a fresh clone (Linux x86_64, about 2 GB). Run all commands in the project folder.
+`tools/` is not in the repo and must be set up once after a fresh clone (Linux x86_64, about 2 GB). Run all commands in the project folder.
 
 1. Download `arduino-cli` 1.6.1, verify it and extract it to `tools/bin/`:
 
@@ -121,20 +121,15 @@ Known limitation: `thumby.play()` plays tones below about 2–3 kHz incorrectly,
    tools/bin/arduino-cli --config-file arduino-cli.yaml core install rp2040:rp2040@6.5.0
    ```
 
-4. Download the GraphicsBuffer library, which the Thumby library depends on:
-
-   ```bash
-   git clone https://github.com/TinyCircuits/TinyCircuits-GraphicsBuffer-Lib libraries/GraphicsBuffer
-   git -C libraries/GraphicsBuffer checkout 8479ba5cadc1a7e8949ddcc9a9b98b3a28db264d
-   ```
-
 After that, `make` builds the sketch. Packages for other systems are available on the [release page](https://github.com/arduino/arduino-cli/releases/tag/v1.6.1).
 
 ## License
 
-The code in this repo is released under the [MIT License](LICENSE). This does not include `libraries/Thumby`: it comes from TinyCircuits, was modified as described above and is licensed under [CC BY-SA 3.0](libraries/Thumby/LICENSE.txt).
+The project's own code is released under the [MIT License](LICENSE). The bundled third-party parts have their own terms:
 
-GraphicsBuffer is licensed under the LGPL 3 and contains fonts with their own terms, see the license files there.
+- **`libraries/Thumby`** by TinyCircuits, modified as described above: [CC BY-SA 3.0](libraries/Thumby/LICENSE.txt)
+- **`libraries/GraphicsBuffer`** by TinyCircuits, reduced to the one font used here: [LGPL](libraries/GraphicsBuffer/License.txt)
+- **The font Thin Pixel-7** (in `libraries/GraphicsBuffer/src/font.h`) by Sizenko Alexander, [Style-7](http://www.styleseven.com): free for use in freeware with credit, [commercial use requires a license](libraries/GraphicsBuffer/thinPixel7License.txt). Replace the font before selling anything based on this firmware.
 
 ## Links
 

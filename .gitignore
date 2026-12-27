@@ -6,6 +6,3 @@
 
 # Flash images from the device (also contain third-party games)
 /backup/
-
-# Unmodified third-party library (see readme.md for installation)
-/libraries/GraphicsBuffer/
