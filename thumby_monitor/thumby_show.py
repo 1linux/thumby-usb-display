@@ -131,7 +131,7 @@ def show_in_framebuffer(frame, delay):
             show(fb, frame())
     except PermissionError:
         sys.exit(f"The Thumby is not part of the desktop, and {fb} is not writable.\n"
-                 "GNOME: keep the Thumby plugged in, log out and back in.\n"
+                 "GNOME: wait about 10 seconds after plugging in, then try again.\n"
                  "Without a desktop: requires group video or sudo.")
     except KeyboardInterrupt:
         pass

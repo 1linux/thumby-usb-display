@@ -115,12 +115,30 @@ volatile bool plugged = true;        // status polled by the host
 volatile bool unplugSeen = false;    // host has read "disconnected"
 volatile uint32_t unplugSeenAt = 0;
 
+// After the host has configured the USB device, report "disconnected" for this long. The desktop can then
+// add the USB device first and gets a separate hotplug event for the monitor.
+constexpr uint32_t SETTLE_MS = 2000;
+volatile uint32_t configuredAt = 0;
+volatile bool polled = false;        // host has queried the status since the last reset
+
+// Waiting for the host to switch the display on, see gud::connecting()
+constexpr uint32_t CONNECT_TIMEOUT_MS = 30000;
+volatile bool waiting = false;
+volatile uint32_t waitingSince = 0;
+
+void startWaiting() {
+  waitingSince = millis();
+  waiting = true;
+}
+
 void resetState() {
   receiving = false;
   rxPos = 0;
   controllerOn = false;
   displayOn = false;
   unplugSeen = false;
+  polled = false;
+  waiting = false;
   lastStatus = STATUS_OK;
 }
 
@@ -165,11 +183,15 @@ uint8_t checkState(const DisplayState& s) {
 // ---- Control requests ----
 
 uint8_t connectorStatus() {
+  if (!polled) {
+    polled = true;
+    startWaiting();
+  }
   if (!plugged && !unplugSeen) {
     unplugSeenAt = millis();
     unplugSeen = true;
   }
-  return plugged ? 1 : 0;
+  return plugged && millis() - configuredAt >= SETTLE_MS ? 1 : 0;
 }
 
 bool reply(uint8_t rhport, tusb_control_request_t const* req, const void* data, uint16_t len) {
@@ -242,6 +264,7 @@ bool handleSetData(tusb_control_request_t const* req) {
     case REQ_SET_CONTROLLER_ENABLE: controllerOn = ctrlBuf[0]; break;
     case REQ_SET_DISPLAY_ENABLE: displayOn = ctrlBuf[0]; break;
   }
+  if (controllerOn && displayOn) waiting = false;
   return lastStatus == STATUS_OK;
 }
 
@@ -263,6 +286,7 @@ uint16_t drvOpen(uint8_t rhport, tusb_desc_interface_t const* itf, uint16_t maxL
   auto ep = reinterpret_cast<tusb_desc_endpoint_t const*>(tu_desc_next(itf));
   if (!usbd_edpt_open(rhport, ep)) return 0;
   interfaceNumber = itf->bInterfaceNumber;
+  configuredAt = millis();
   // Always request a single packet: this way a frame also ends cleanly if its
   // length is a multiple of 64 (the host does not send a zero-length packet).
   usbd_edpt_xfer(rhport, epOut, packet, EP_SIZE);
@@ -324,7 +348,7 @@ extern "C" bool tud_vendor_control_xfer_cb(uint8_t rhport, uint8_t stage,
 
 namespace gud {
 
-void begin() {
+void begin(const char* productName) {
   USB.disconnect();
   epOut = USB.registerEndpointOut();
   const uint8_t desc[] = {
@@ -336,7 +360,7 @@ void begin() {
   USB.registerInterface(1, USBClass::simpleInterface, interfaceDesc, sizeof(interfaceDesc), 20, 0);
   USB.setVIDPID(0x1d50, 0x614d);  // ID reserved for GUD displays
   USB.setManufacturer("TinyCircuits");
-  USB.setProduct("Thumby Monitor");
+  USB.setProduct(productName);
   USB.connect();
 }
 
@@ -347,10 +371,15 @@ bool active() {
 void setPlugged(bool on) {
   unplugSeen = false;
   plugged = on;
+  if (on && polled) startWaiting();
 }
 
 bool isPlugged() {
   return plugged;
+}
+
+bool connecting() {
+  return tud_ready() && waiting && millis() - waitingSince < CONNECT_TIMEOUT_MS;
 }
 
 bool released() {

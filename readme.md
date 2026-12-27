@@ -44,7 +44,7 @@ The mapping is in the `MAP` table, separately in each of the two sketches. For l
 
 The sketch speaks the GUD protocol. Linux detects the Thumby with the kernel driver `gud` as a 72×40 pixel display and converts colors to black and white itself. Tested with kernel 7.0 on Ubuntu.
 
-GNOME lists the Thumby as a second monitor if it was already plugged in before login. If it is plugged in (or replugged) later, it is missing from the monitor list until you log out and back in. Its position can be changed under *Settings → Displays*. The mouse pointer can only cross over where the two monitors touch.
+GNOME adds the Thumby as a second monitor about 10 seconds after it is plugged in. Its position can be changed under *Settings → Displays*. The mouse pointer can only cross over where the two monitors touch.
 
 ```bash
 thumby_monitor/thumby_show.py text "Hello\nWorld"
@@ -57,9 +57,17 @@ The script needs Pillow and finds the Thumby by itself. On a desktop, it opens a
 
 Without a desktop, for example on a text console, it writes to the framebuffer (`/dev/fbN`). This requires `sudo` or membership in the `video` group. Your own programs can write 72×40 pixels there with 4 bytes per pixel (B, G, R, unused), 11520 bytes in total.
 
-**Warning: disconnect the Thumby before unplugging it, switching it off or flashing it.** Hold A or B for 3 seconds and wait until "OK to unplug" appears (up to about 15 seconds, as Linux only polls the status every 10 seconds). Holding for another 3 seconds reconnects it. Alternatively, disable the monitor under *Settings → Displays*. Otherwise GNOME Shell may crash as soon as the Thumby is plugged in again, and open programs are lost (`Failed to hotplug secondary gpu … device already present`, observed with Mutter 50.1).
+To disconnect the monitor without unplugging it, hold A or B for 3 seconds. "OK to unplug" appears once the host has released it (up to about 15 seconds, as Linux only polls the status every 10 seconds). Holding for another 3 seconds reconnects it.
 
-While the host is not sending an image, the Thumby shows "No signal".
+**Unplugging:** Disconnecting the monitor this way first is the safest option. With firmware before 0.5, GNOME Shell could crash when the Thumby was plugged in again, and open programs were lost (`Failed to hotplug secondary gpu … device already present`, observed with Mutter 50.1). Since 0.5, the Thumby reports its monitor as disconnected for the first 2 seconds after being plugged in. The crash has not occurred since, but the underlying bug is in GNOME.
+
+While the host is not sending an image, the Thumby shows "No signal" and the firmware version. After plugging it in, "Connecting..." appears for up to about 10 seconds until the first image arrives.
+
+The firmware version is set in `thumby_monitor.ino` (`FIRMWARE_VERSION`). It is also part of the USB product name, so the host can read it:
+
+```bash
+lsusb -v -d 1d50:614d 2>/dev/null | grep iProduct
+```
 
 Windows does not include a driver for GUD displays, so the monitor needs a separate driver there.
 

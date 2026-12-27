@@ -7,6 +7,9 @@
 #include <tusb.h>
 #include "gud_display.h"
 
+// Shown below "No signal" and part of the USB product name
+#define FIRMWARE_VERSION "0.5"
+
 Thumby thumby;
 
 struct Mapping {
@@ -45,7 +48,7 @@ void showText(const char* line1, const char* line2) {
 }
 
 void updateDisplay() {
-  enum View { NONE, FRAME, NO_SIGNAL, UNPLUGGING, UNPLUGGED };
+  enum View { NONE, FRAME, NO_SIGNAL, CONNECTING, UNPLUGGING, UNPLUGGED };
   static View shown = NONE;
 
   View view;
@@ -53,7 +56,7 @@ void updateDisplay() {
     // Once released, it stays released
     view = shown == UNPLUGGED || gud::released() ? UNPLUGGED : UNPLUGGING;
   } else {
-    view = gud::active() ? FRAME : NO_SIGNAL;
+    view = gud::active() ? FRAME : gud::connecting() ? CONNECTING : NO_SIGNAL;
   }
   const bool changed = view != shown;
   shown = view;
@@ -62,7 +65,8 @@ void updateDisplay() {
     // When switching views, also show a frame that was received earlier
     if (gud::takeFrame(thumby.getBuffer(), changed)) show();
   } else if (changed) {
-    if (view == NO_SIGNAL) showText("No signal", nullptr);
+    if (view == NO_SIGNAL) showText("No signal", "v" FIRMWARE_VERSION);
+    else if (view == CONNECTING) showText("Connecting...", nullptr);
     else if (view == UNPLUGGING) showText("Detaching...", nullptr);
     else showText("Display off", "OK to unplug");
   }
@@ -133,7 +137,7 @@ void updateKeys() {
 void setup() {
   thumby.begin();
   Keyboard.begin();
-  gud::begin();  // last: enumerates the Thumby with both functions
+  gud::begin("Thumby Monitor " FIRMWARE_VERSION);  // last: enumerates the Thumby with both functions
 }
 
 void loop() {

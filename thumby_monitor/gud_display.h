@@ -9,8 +9,9 @@ constexpr int WIDTH = 72;
 constexpr int HEIGHT = 40;
 constexpr int FB_SIZE = WIDTH * HEIGHT / 8;
 
-// Registers the display on USB. Call from setup().
-void begin();
+// Registers the display on USB under this product name. Call from setup().
+// The string must stay valid.
+void begin(const char* productName);
 
 // true while the host is using the display and has it switched on
 bool active();
@@ -19,6 +20,10 @@ bool active();
 // a monitor cable. The USB device itself stays connected.
 void setPlugged(bool on);
 bool isPlugged();
+
+// true from the host's first contact until it switches the display on.
+// Gives up after 30 seconds.
+bool connecting();
 
 // After setPlugged(false): true once the host has released the display
 bool released();
