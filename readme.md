@@ -69,7 +69,7 @@ Without a desktop, for example on a text console, it writes to the framebuffer (
 
 To disconnect the monitor without unplugging it, hold A or B for 3 seconds. "OK to unplug" appears once the host has released it (up to about 15 seconds, as Linux only polls the status every 10 seconds). Holding for another 3 seconds reconnects it.
 
-**Unplugging:** Disconnecting the monitor this way first is the safest option. With firmware before 0.5, GNOME Shell could crash when the Thumby was plugged in again, and open programs were lost (`Failed to hotplug secondary gpu … device already present`, observed with Mutter 50.1). Since 0.5, the Thumby reports its monitor as disconnected for the first 2 seconds after being plugged in. The crash has not occurred since, but the underlying bug is in GNOME.
+**Unplugging:** Disconnecting the monitor this way first is the safest option. With firmware before 0.5, GNOME Shell could crash when the Thumby was plugged in again, and open programs were lost (`Failed to hotplug secondary gpu … device already present`, observed with Mutter 50.1). Since 0.5, the Thumby reports its monitor as disconnected for the first seconds after being plugged in (2 seconds in 0.5, 5 seconds since 0.6). The crash has not occurred since, but the underlying bug is in GNOME.
 
 While the host is not sending an image, the Thumby shows "No signal" and the firmware version. After plugging it in, "Connecting..." appears for up to about 10 seconds until the first image arrives.
 

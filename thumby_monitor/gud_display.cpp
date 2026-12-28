@@ -116,8 +116,9 @@ volatile bool unplugSeen = false;    // host has read "disconnected"
 volatile uint32_t unplugSeenAt = 0;
 
 // After the host has configured the USB device, report "disconnected" for this long. The desktop can then
-// add the USB device first and gets a separate hotplug event for the monitor.
-constexpr uint32_t SETTLE_MS = 2000;
+// add the USB device first and gets a separate hotplug event for the monitor. Mutter (GNOME) before version 52
+// does not list the monitor otherwise (GNOME/mutter#4617), 2 seconds were too short when GNOME was busy.
+constexpr uint32_t SETTLE_MS = 5000;
 volatile uint32_t configuredAt = 0;
 volatile bool polled = false;        // host has queried the status since the last reset
 

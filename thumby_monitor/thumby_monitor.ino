@@ -8,7 +8,7 @@
 #include "gud_display.h"
 
 // Shown below "No signal" and part of the USB product name
-#define FIRMWARE_VERSION "0.5"
+#define FIRMWARE_VERSION "0.6"
 
 Thumby thumby;
 
